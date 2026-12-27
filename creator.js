@@ -32,3 +32,5 @@ async function init(){if(!configured){root.innerHTML='<div class="profile-error"
  if(historyError)console.warn("History could not be loaded",historyError);
 }
 init();
+// Refresh the displayed profile as the automatic growth system updates the database.
+setInterval(init,30000);
