@@ -24,5 +24,6 @@
 - Expanded creator profiles with video uploads, collaborations, community posts, and milestones.
 - Added an admin Content Studio to publish video records, collaborations, community updates, and milestones.
 - Added an additive Supabase migration for video, collaboration, post, and milestone tables with public-read/admin-write RLS policies.
+- Added automatic subscriber milestone awards at 1K, 10K, 100K, 1M, 10M, 50M, and 100M subscribers, including a backfill for existing channels.
 - Added automatic creator video-count and view-total synchronization when video records are inserted, updated, or deleted.
 - Existing creators and historical snapshots are preserved; run `creatorindex_3_upgrade.sql` once in Supabase SQL Editor before using the new 3.0 content features.
