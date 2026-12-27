@@ -4,7 +4,7 @@ let db=null,allCreators=[];
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString("en-US");
 const compact=n=>{n=Number(n||0);if(n>=1e9)return(n/1e9).toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+"B";if(n>=1e6)return(n/1e6).toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+"M";if(n>=1e3)return(n/1e3).toFixed(1).replace(/\.0$/,"")+"K";return fmt(n)};
-function studioNumber(n){return String(Math.floor(Number(n)||0)).split("").map(ch=>ch>="0"&&ch<="9"?'<span class="studio-digit"><span class="studio-digit-track" style="transform:translateY(-'+ch+'em)">'+Array.from({length:10},(_,i)=>'<span>'+i+'</span>').join("")+'</span></span>':'<span>'+ch+'</span>').join("");}
+function studioNumber(n){return fmt(n);}
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function liveCreator(c){const elapsed=Math.max(0,(Date.now()-new Date(c.growth_updated_at||Date.now()).getTime())/1000);const subExact=Number(c.daily_subscriber_gain||0)*elapsed/86400+Number(c.subscriber_growth_remainder||0);const viewExact=Number(c.daily_view_gain||0)*elapsed/86400+Number(c.view_growth_remainder||0);return {...c,subscribers:Number(c.subscribers||0)+Math.floor(subExact),views:Number(c.views||0)+Math.floor(viewExact)};}
 function liveCreators(){return allCreators.map(liveCreator);}
