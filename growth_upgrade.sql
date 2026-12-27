@@ -57,4 +57,7 @@ select cron.schedule(
   $$select public.run_creator_growth_tick();$$
 );
 
+-- Prevent browser users from invoking the growth engine directly; the scheduled database job runs it.
+revoke all on function public.run_creator_growth_tick() from public, anon, authenticated;
+
 -- The public site can read growth rates, but only admins can edit them.
