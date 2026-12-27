@@ -86,7 +86,7 @@ begin
    views=greatest(0,c.views + new.views)
      where c.id=new_creator;
  end if;
- return coalesce(new,old);
+ if tg_op='DELETE' then return old; else return new; end if;
 end $$;
 drop trigger if exists creator_video_totals_trigger on public.creator_videos;
 create trigger creator_video_totals_trigger after insert or update or delete on public.creator_videos
@@ -94,3 +94,39 @@ for each row execute function public.sync_creator_video_totals();
 
 -- One-time setup: align video counts with any existing imported video rows.
 update public.creators c set videos=(select count(*) from public.creator_videos v where v.creator_id=c.id);
+
+-- Automatically award subscriber milestones as creators cross major thresholds.
+create or replace function public.award_creator_subscriber_milestones()
+returns trigger language plpgsql security definer set search_path=public as $$
+declare threshold bigint; label text;
+begin
+ if new.subscribers > old.subscribers then
+  foreach threshold in array array[1000,10000,100000,1000000,10000000,50000000,100000000]::bigint[] loop
+   if old.subscribers < threshold and new.subscribers >= threshold then
+    label := case threshold when 1000 then '1,000 subscribers' when 10000 then '10,000 subscribers' when 100000 then '100,000 subscribers' when 1000000 then '1 million subscribers' when 10000000 then '10 million subscribers' when 50000000 then '50 million subscribers' else '100 million subscribers' end;
+    insert into public.creator_milestones(creator_id,title,description,achieved_at)
+    values(new.id,'Reached '||label,'Automatically recorded when the channel crossed this subscriber milestone.',current_date)
+    on conflict(creator_id,title,achieved_at) do nothing;
+   end if;
+  end loop;
+ end if;
+ return new;
+end $$;
+drop trigger if exists creator_subscriber_milestones_trigger on public.creators;
+create trigger creator_subscriber_milestones_trigger after update of subscribers on public.creators
+for each row execute function public.award_creator_subscriber_milestones();
+-- Backfill milestones for creators already above each threshold.
+do $$
+declare c record; threshold bigint; label text;
+begin
+ for c in select id,subscribers from public.creators loop
+  foreach threshold in array array[1000,10000,100000,1000000,10000000,50000000,100000000]::bigint[] loop
+   if c.subscribers >= threshold then
+    label := case threshold when 1000 then '1,000 subscribers' when 10000 then '10,000 subscribers' when 100000 then '100,000 subscribers' when 1000000 then '1 million subscribers' when 10000000 then '10 million subscribers' when 50000000 then '50 million subscribers' else '100 million subscribers' end;
+    insert into public.creator_milestones(creator_id,title,description,achieved_at)
+    values(c.id,'Reached '||label,'Milestone recognized during the CreatorIndex 3.0 upgrade.',current_date)
+    on conflict(creator_id,title,achieved_at) do nothing;
+   end if;
+  end loop;
+ end loop;
+end $$;
