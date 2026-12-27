@@ -10,3 +10,5 @@
 @keyframes counter-up{0%{transform:translateY(9px);opacity:.35;color:#55d99a}55%{transform:translateY(-2px);opacity:1;color:#55d99a}100%{transform:translateY(0);opacity:1}}
 @keyframes counter-down{0%{transform:translateY(-9px);opacity:.35;color:#ff7777}55%{transform:translateY(2px);opacity:1;color:#ff7777}100%{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.count-up,.count-down{animation:none}}
+
+.live-count,.profile-metric strong{display:inline-flex;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}.studio-digit{height:1.2em;overflow:hidden;display:inline-block;vertical-align:middle}.studio-digit-track{display:flex;flex-direction:column;transition:transform .42s cubic-bezier(.2,.75,.25,1);will-change:transform}.studio-digit-track>span{height:1.2em;line-height:1.2em;display:block;text-align:center}.studio-separator{display:inline-block}@media(prefers-reduced-motion:reduce){.studio-digit-track{transition:none}}
