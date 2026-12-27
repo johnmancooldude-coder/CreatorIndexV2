@@ -2,7 +2,7 @@ const cfg=window.CREATORINDEX_CONFIG||{};
 const configured=cfg.supabaseUrl&&!cfg.supabaseUrl.includes("YOUR_")&&cfg.supabaseAnonKey&&!cfg.supabaseAnonKey.includes("YOUR_");
 const root=document.getElementById("profileContent");
 const fmt=n=>Number(n||0).toLocaleString("en-US");
-const compact=n=>{n=Number(n||0);if(n>=1e9)return(n/1e9).toFixed(2).replace(/0+$/,"").replace(/\\.$/,"")+"B";if(n>=1e6)return(n/1e6).toFixed(2).replace(/0+$/,"").replace(/\\.$/,"")+"M";if(n>=1e3)return(n/1e3).toFixed(1).replace(/\\.0$/,"")+"K";return fmt(n)};
+const compact=n=>{n=Number(n||0);if(n>=1e9)return(n/1e9).toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+"B";if(n>=1e6)return(n/1e6).toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+"M";if(n>=1e3)return(n/1e3).toFixed(1).replace(/\.0$/,"")+"K";return fmt(n)};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const date=s=>s?new Date(s+"T00:00:00").toLocaleDateString("en-US",{month:"short",year:"numeric"}):"—";
 function chart(points,key,label,invert=false){if(points.length<2)return '<div class="chart-empty">Historical data will appear here as creator statistics are updated on different days.</div>';
