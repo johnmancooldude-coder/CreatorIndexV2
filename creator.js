@@ -15,10 +15,10 @@ function chart(points,key,label,invert=false){if(points.length<2)return '<div cl
 }
 let liveCreatorData=null,lastLiveSubs=null,lastLiveViews=null;
 function updateLiveMetrics(){if(!liveCreatorData)return;const c=liveCreatorData;const elapsed=Math.max(0,(Date.now()-new Date(c.growth_updated_at||Date.now()).getTime())/1000);const subs=Number(c.subscribers||0)+Math.floor(Number(c.daily_subscriber_gain||0)*elapsed/86400+Number(c.subscriber_growth_remainder||0));const views=Number(c.views||0)+Math.floor(Number(c.daily_view_gain||0)*elapsed/86400+Number(c.view_growth_remainder||0));const subEl=document.getElementById("liveProfileSubs"),viewEl=document.getElementById("liveProfileViews");if(subEl&&lastLiveSubs!==null&&subs!==lastLiveSubs)animateProfileCounter(subEl,subs>lastLiveSubs?"count-up":"count-down");if(viewEl&&lastLiveViews!==null&&views!==lastLiveViews)animateProfileCounter(viewEl,views>lastLiveViews?"count-up":"count-down");if(subEl)subEl.textContent=fmt(subs);if(viewEl)viewEl.textContent=compact(views);lastLiveSubs=subs;lastLiveViews=views;}
-function animateProfileCounter(el,cls){el.classList.remove("count-up","count-down");void el.offsetWidth;el.classList.add(cls);}}
-async function init(){if(!configured){root.innerHTML='<div class="profile-error">Supabase is not configured.</div>';return}
+function animateProfileCounter(el,cls){el.classList.remove("count-up","count-down");void el.offsetWidth;el.classList.add(cls);}
+async function init(){if(!root){console.error("Missing #profileContent container");return}if(!configured){root.innerHTML='<div class="profile-error">Supabase is not configured.</div>';return}
  const id=new URLSearchParams(location.search).get("id");if(!id){root.innerHTML='<div class="profile-error">No creator was selected. <a href="index.html">Return to rankings</a>.</div>';return}
- const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+ if(!window.supabase){root.innerHTML='<div class="profile-error">Supabase client failed to load. Please refresh.</div>';return}\n const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
  const [{data:creator,error},{data:history,error:historyError}]=await Promise.all([
   db.from("creators").select("*").eq("id",id).maybeSingle(),
   db.from("creator_history").select("recorded_on,subscribers,views,videos,creator_id").order("recorded_on",{ascending:true})
@@ -36,4 +36,4 @@ async function init(){if(!configured){root.innerHTML='<div class="profile-error"
  updateLiveMetrics();
  if(historyError)console.warn("History could not be loaded",historyError);
 }
-init().then(()=>setInterval(updateLiveMetrics,1000));
+init().then(()=>setInterval(updateLiveMetrics,1000)).catch(error=>{console.error("Creator profile failed:",error);if(root)root.innerHTML='<div class="profile-error">Could not load creator profile: '+esc(error.message||"Unknown error")+'</div>';});
